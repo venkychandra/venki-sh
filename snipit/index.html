@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snip It — Keep the moment</title>
+<meta name="theme-color" content="#071716">
+<meta name="description" content="With Listen mode on, save up to the last 90 seconds of audio. Record an idea, trim the clip and transcribe it on Android.">
+<link rel="icon" type="image/png" sizes="32x32" href="media/icon-32.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="media/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="media/icon-180.png">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4.4Q5 1.3 7.8 3L21 10.6q2.4 1.4 0 2.8L7.8 21Q5 22.7 5 19.6Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4.7" stroke-linecap="round" d="M7.5 5v14m9-14v14"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+<symbol id="on" viewBox="0 0 24 24"><path d="M2 9h4l5-4v14l-5-4H2ZM15 8q4 4 0 8M18 5q7 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M2 9h4l5-4v14l-5-4H2ZM16 9l6 6m-6 0 6-6"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+<symbol id="android" viewBox="0 0 24 24"><path d="m5 4 3 5m11-5-3 5" stroke-width="1.5"/><path stroke="none" fill-rule="evenodd" fill="currentColor" d="M.5 18a11.5 11.5 0 0 1 23 0Zm6-4.5a1.2 1.2 0 1 0 2.4 0 1.2 1.2 0 1 0-2.4 0m10 0a1.2 1.2 0 1 0 2.4 0 1.2 1.2 0 1 0-2.4 0"/></symbol>
+<symbol id="wave" viewBox="0 0 24 24"><path d="M2 10v4m5-8v12m5-15v18m5-13v8m5-6v4"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="replay" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1.5 7"/></symbol>
+</svg>
+<main id="demo">
+<section id="stories" aria-label="Five stories">
+ <div class="poster" aria-label="Play a story">
+  <button class="slice" aria-label="Play Ma’s recipe"><img alt="" src="media/Metro-portrait-960.webp" srcset="media/Metro-portrait-480.webp 480w, media/Metro-portrait-720.webp 720w, media/Metro-portrait-960.webp 960w, media/Metro-portrait-1280.webp 1280w, media/Metro-portrait-1672.webp 1672w" sizes="(orientation: portrait) and (max-width: 600px) and (min-resolution: 2.5dppx) min(320px, 49vh), (orientation: portrait) and (max-width: 600px) min(480px, 49vh), (orientation: portrait) 49vh, 125vh" fetchpriority="high"></button>
+  <button class="slice" aria-label="Play The ride"><img alt="" src="media/Ride-960.webp" srcset="media/Ride-480.webp 480w, media/Ride-720.webp 720w, media/Ride-960.webp 960w, media/Ride-1280.webp 1280w, media/Ride-1672.webp 1672w" sizes="(orientation: portrait) and (max-width: 600px) and (min-resolution: 2.5dppx) min(320px, 64vh), (orientation: portrait) and (max-width: 600px) min(480px, 64vh), (orientation: portrait) 64vh, 125vh" fetchpriority="high"></button>
+  <button class="slice" aria-label="Play Lunch with Roopak"><img alt="" src="media/Lunch-960.webp" srcset="media/Lunch-480.webp 480w, media/Lunch-720.webp 720w, media/Lunch-960.webp 960w, media/Lunch-1280.webp 1280w, media/Lunch-1672.webp 1672w" sizes="(orientation: portrait) and (max-width: 600px) and (min-resolution: 2.5dppx) min(320px, 58vh), (orientation: portrait) and (max-width: 600px) min(480px, 58vh), (orientation: portrait) 58vh, 125vh" fetchpriority="high"></button>
+  <button class="slice" aria-label="Play The third kilometre"><img alt="" src="media/Run-960.webp" srcset="media/Run-480.webp 480w, media/Run-720.webp 720w, media/Run-960.webp 960w, media/Run-1280.webp 1280w, media/Run-1672.webp 1672w" sizes="(orientation: portrait) and (max-width: 600px) and (min-resolution: 2.5dppx) min(320px, 65vh), (orientation: portrait) and (max-width: 600px) min(480px, 65vh), (orientation: portrait) 65vh, 125vh" fetchpriority="high"></button>
+  <button class="slice" aria-label="Play The hook"><img alt="" src="media/Hook-portrait-960.webp" srcset="media/Hook-portrait-480.webp 480w, media/Hook-portrait-720.webp 720w, media/Hook-portrait-960.webp 960w, media/Hook-portrait-1280.webp 1280w, media/Hook-portrait-1672.webp 1672w" sizes="(orientation: portrait) and (max-width: 600px) and (min-resolution: 2.5dppx) min(320px, 61vh), (orientation: portrait) and (max-width: 600px) min(480px, 61vh), (orientation: portrait) 61vh, 125vh" fetchpriority="high"></button>
+  <i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>
+ </div>
+ <header>
+  <a href="#stories" class="logo" aria-label="Snip It home"><img src="media/wordmark.svg" alt=""></a>
+  <a href="#product" class="skip"><span>Meet <img class="wordmark" src="media/wordmark.svg" alt="Snip It"></span> <svg><use href="#down"/></svg></a>
+  <a class="get" href="https://github.com/venkychandra/snip-releases/releases/latest/download/Snip.apk"><svg><use href="#android"/></svg>Get for Android</a>
+ </header>
+ <div class="intro">
+  <h1>Inspiration<br><em>doesn’t wait.</em></h1>
+  <p>Rewind what caught your ear.<br>Record a thought while it’s clear.</p>
+  <button id="start" class="cta"><svg><use href="#play"/></svg>Play the stories <span>0:58</span></button>
+ </div>
+ <div class="live">
+  <button id="dismiss" aria-label="Close stories"><svg><use href="#close"/></svg></button>
+  <div id="words" aria-live="polite"></div>
+ </div>
+ <nav aria-label="Play a chapter" id="chapters">
+  <button data-cut="0" aria-label="Ma’s recipe"><span><small>01</small><span class="long">Ma’s recipe</span><span class="brief">Ma’s recipe</span></span></button>
+  <button data-cut="14" aria-label="The ride"><span><small>02</small><span class="long">The ride</span><span class="brief">The ride</span></span></button>
+  <button data-cut="22" aria-label="Lunch with Roopak"><span><small>03</small><span class="long">Lunch with Roopak</span><span class="brief">Lunch</span></span></button>
+  <button data-cut="34" aria-label="The third kilometre"><span><small>04</small><span class="long">The third kilometre</span><span class="brief">The run</span></span></button>
+  <button data-cut="46" aria-label="The hook"><span><small>05</small><span class="long">The hook</span><span class="brief">The hook</span></span></button>
+ </nav>
+</section>
+<section id="product" aria-labelledby="meet">
+ <div class="product-inner">
+  <div class="pitch">
+   <h2 id="meet">Meet <img class="wordmark" src="media/wordmark-ink.svg" alt="Snip It"></h2>
+   <p>In hands-free Listen mode, say “Snip&nbsp;that” to save up to the last 90 seconds.</p>
+   <p>Say <span class="command">“<img class="wordmark" src="media/wordmark-ink.svg" alt="Snip It">”</span> or tap to record a thought. Say it again or tap to stop and save.</p>
+  </div>
+  <div id="screen">
+   <img data-src="media/Product-960.webp" data-srcset="media/Product-480.webp 480w, media/Product-960.webp 960w, media/Product-1440.webp 1440w" sizes="(max-width: 900px) 88vw, 53vw" loading="lazy" fetchpriority="low" width="1920" height="1080" alt="Snip It recorder on Android">
+   <button id="watch" class="cta"><svg><use href="#play"/></svg>Watch the film <span>0:38</span></button>
+  </div>
+  <div id="download"><a class="get" href="https://github.com/venkychandra/snip-releases/releases/latest/download/Snip.apk"><svg><use href="#android"/></svg>Get for Android</a><small>Android 10+ &nbsp;·&nbsp; APK</small></div>
+ </div>
+ <footer><a href="#stories"><svg><use href="#replay"/></svg>Back to stories</a><button id="privacy">How it works &amp; privacy <svg><use href="#plus"/></svg></button></footer>
+</section>
+<div id="player" hidden>
+ <video id="film" playsinline preload="none" aria-label="The Snip It films with instrumental house music and on-screen dialogue" aria-describedby="synopsis" data-mp4="media/TwoActs.mp4" disablepictureinpicture></video>
+ <div id="signature" aria-hidden="true"><img src="media/wordmark.svg" alt=""><img src="media/wordmark-ink.svg" alt=""></div>
+ <canvas id="splice" hidden aria-hidden="true"></canvas>
+ <img id="letters" hidden src="media/letters.svg" alt="">
+ <img id="blade" hidden src="media/blade.svg" alt="">
+ <div id="sub"></div>
+ <div class="controls">
+  <button id="toggle" aria-label="Pause"><svg><use href="#pause"/></svg></button>
+  <span id="time">0:00</span>
+  <input id="seek" type="range" min="0" max="58" step=".01" value="0" aria-label="Seek through stories">
+  <span id="total">0:58</span>
+  <button id="original" aria-label="Hear original" title="Hear original"><svg><use href="#wave"/></svg><span>Hear original</span></button>
+  <button id="volume" aria-label="Mute"><svg><use href="#on"/></svg></button>
+  <button id="expand" aria-label="Expand the film"><svg><use href="#full"/></svg></button>
+ </div>
+ <button id="collapse" aria-label="Return to the page"><svg><use href="#close"/></svg></button>
+</div>
+<canvas id="bridge" hidden aria-hidden="true"></canvas>
+<img id="target" hidden data-src="media/Landing.jpg" alt="">
+<div id="synopsis" class="sr">A passenger saves Ma’s recipe from a voice note. A rider saves a podcast quote by voice. After lunch with Roopak, a writer records a blog idea. A runner finds the idea for a campaign on his third kilometre. A musician keeps three seconds of her melody. The Android film shows “Snip that” saving recent audio, trimming and transcribing a podcast clip, then “Snip it” or a tap to record a new thought. Say it again or tap to stop and save.</div>
+<audio src="media/Ma.wav" preload="none"></audio><audio src="media/Ride.wav" preload="none"></audio><audio src="media/Lunch.wav" preload="none"></audio><audio src="media/Run.wav" preload="none"></audio><audio src="media/Tune.wav" preload="none"></audio>
+<div class="shutter" aria-hidden="true"></div>
+</main>
+<dialog id="info" aria-labelledby="about">
+ <button aria-label="Close" autofocus><svg><use href="#close"/></svg></button>
+ <h2 id="about">How it works</h2>
+ <details open><summary>How do I save a moment?<svg><use href="#plus"/></svg></summary><p>With Listen mode on, tap Save for up to the last 90 seconds. With hands-free commands on, say “Snip that” to save recent audio. To record a thought, choose Microphone and tap to record. Tap again to stop and save. With hands-free on, you can also say <span class="command">“<img class="wordmark" src="media/wordmark-ink.svg" alt="Snip It">”</span> to start and <span class="command">“<img class="wordmark" src="media/wordmark-ink.svg" alt="Snip It">”</span> again to stop and save. Replay, trim and transcribe your clips, then copy the words or share the audio.</p></details>
+ <details><summary><span>When does <img class="wordmark" src="media/wordmark-ink.svg" alt="Snip It"> listen?</span><svg><use href="#plus"/></svg></summary><p>You turn Listen mode on and choose a source. It keeps a rolling window of up to 90 seconds. Turn it off to discard the unsaved window. With voice commands enabled, the microphone listens for commands, even when the source is device audio. Nearby voices can trigger them.</p></details>
+ <details><summary>Which audio can I save?<svg><use href="#plus"/></svg></summary><p>Device audio works with players that allow Android playback capture. Android asks for screen sharing permission, but <img class="wordmark" src="media/wordmark-ink.svg" alt="Snip It"> captures audio only. Some players block capture. You can also import an audio file you have permission to use.</p></details>
+ <details><summary>Where do my clips go?<svg><use href="#plus"/></svg></summary><p>Clips and English transcription stay on your phone until you choose to share them. <img class="wordmark" src="media/wordmark-ink.svg" alt="Snip It"> checks GitHub for updates by default. That check sends no recordings or transcripts. Ask permission before recording other people.</p></details>
+ <details><summary>How do I install it?<svg><use href="#plus"/></svg></summary><p>Use the Android download to get the universal APK from the public <img class="wordmark" src="media/wordmark-ink.svg" alt="Snip It"> release on GitHub. Open the file on Android 10 or newer and follow the installer prompts. If you already use <img class="wordmark" src="media/wordmark-ink.svg" alt="Snip It">, install it as an update to keep your clips.</p></details>
+ <p>These stories use scripted examples and synthetic voices. “Hear original” plays the sample behind each story. This page never uses your microphone.</p>
+</dialog>
+<script src="app.js"></script>
+</body></html>

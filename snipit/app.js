@@ -887,3 +887,74 @@ guideSeek.oninput=()=>{guide.currentTime=Number(guideSeek.value)}
 guide.onplay=guide.onpause=guide.ontimeupdate=guide.onvolumechange=updateLesson
 guide.onended=()=>leaveLesson(true)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)guide.pause()})
+
+// The silent teaser has its own clock and never seeks either full film.
+;(() => {
+ const canvas = $('#tutorial canvas')
+ const ctx = canvas.getContext('2d')
+ const preview = document.createElement('video')
+ const poster = new Image()
+ preview.muted = preview.playsInline = preview.loop = true
+ let visible = false
+ function draw(){
+  const source = preview.readyState >= 2 && !reduce.matches ? preview : poster
+  if(source === poster && !poster.naturalWidth) return
+  const h = 1000 * canvas.height / canvas.width
+  ctx.setTransform(canvas.width/1000,0,0,canvas.width/1000,0,0)
+  ctx.drawImage(source,0,0,1000,h)
+  ctx.fillStyle = '#021624e5'
+  ctx.fillRect(0,0,1000,h)
+  const size = h * 1.34
+  ctx.drawImage(source,145-size*.5525,(h-size)/2,size*1.105,size)
+  const fade = ctx.createLinearGradient(0,0,290,0)
+  for(const stop of [0,.14,.31,.66,.88,1]){
+   fade.addColorStop(stop,stop===.31 || stop===.66 ? '#091d2a00' : '#091d2a')
+  }
+  ctx.fillStyle = fade
+  ctx.fillRect(0,0,290,h)
+ }
+ if(preview.requestVideoFrameCallback){
+  let pending
+  const frame = ()=>{
+   draw()
+   pending = preview.requestVideoFrameCallback(frame)
+  }
+  preview.onplaying = ()=>{
+   if(pending !== undefined) preview.cancelVideoFrameCallback(pending)
+   frame()
+  }
+  preview.onpause = ()=>{
+   if(pending !== undefined) preview.cancelVideoFrameCallback(pending)
+   pending = undefined
+  }
+ }else preview.ontimeupdate = draw
+ function syncPreview(){
+  if(visible && !poster.src) poster.src = 'media/tutorial-preview.jpg'
+  if(!visible || document.hidden || lesson.open || dialog.open || !film.paused ||
+     reduce.matches || navigator.connection?.saveData){
+   preview.pause()
+   if(reduce.matches) draw()
+   return
+  }
+  if(!preview.src) preview.src = 'media/tutorial-preview.mp4'
+  preview.play().catch(draw)
+ }
+ poster.onload = draw
+ new ResizeObserver(([entry])=>{
+  const {width,height} = entry.contentRect
+  if(!width || !height) return
+  const scale = Math.min(devicePixelRatio,2)
+  canvas.width = Math.round(width*scale)
+  canvas.height = Math.round(height*scale)
+  draw()
+ }).observe(canvas)
+ new IntersectionObserver(([entry])=>{
+  visible = entry.isIntersecting
+  syncPreview()
+ }).observe(canvas)
+ const observer = new MutationObserver(syncPreview)
+ for(const modal of [lesson,dialog]) observer.observe(modal,{attributes:true,attributeFilter:['open']})
+ for(const event of ['play','pause']) film.addEventListener(event,syncPreview)
+ document.addEventListener('visibilitychange',syncPreview)
+ reduce.addEventListener('change',syncPreview)
+})()

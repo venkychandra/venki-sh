@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="media/icon-32.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="media/favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="media/icon-180.png">
-<link rel="stylesheet" href="page.css?v=3acts">
+<link rel="stylesheet" href="page.css?v=mini-film">
 </head>
 <body>
 <div id="opening" hidden aria-hidden="true"><div class="sound"></div><img src="media/wordmark.svg" alt=""></div>
@@ -71,7 +71,11 @@
    <img data-src="media/Product.jpg" loading="lazy" fetchpriority="low" width="1920" height="1080" alt="Snip It recorder on Android">
    <button id="watch" class="cta"><svg><use href="#play"/></svg>Watch the film <span>0:38</span></button>
   </div>
-  <button id="tutorial" aria-haspopup="dialog"><svg><use href="#play"/></svg>How to use Snip It <span>1:16</span></button>
+  <button id="tutorial" aria-haspopup="dialog" aria-controls="lesson">
+   <canvas aria-hidden="true"></canvas>How to use Snip It
+   <time datetime="PT1M16S">1:16</time>
+   <i class="glass" aria-hidden="true"><svg><use href="#play"/></svg></i>
+  </button>
   </div>
   <div id="download"><a class="get" href="https://github.com/venkychandra/snip-releases/releases/latest/download/Snip.apk"><svg><use href="#android"/></svg>Get for Android</a><small>Android 10+ &nbsp;·&nbsp; APK from GitHub</small></div>
  </div>
@@ -133,5 +137,5 @@
   <div id="lessonDownload"></div>
  </div>
 </dialog>
-<script src="app.js?v=3acts"></script>
+<script src="app.js?v=mini-film"></script>
 </body></html>

@@ -9,9 +9,10 @@
 <link rel="icon" type="image/png" sizes="32x32" href="media/icon-32.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="media/favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="media/icon-180.png">
-<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="page.css?v=3acts">
 </head>
 <body>
+<div id="opening" hidden aria-hidden="true"><div class="sound"></div><img src="media/wordmark.svg" alt=""></div>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4.4Q5 1.3 7.8 3L21 10.6q2.4 1.4 0 2.8L7.8 21Q5 22.7 5 19.6Z"/></symbol>
 <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4.7" stroke-linecap="round" d="M7.5 5v14m9-14v14"/></symbol>
@@ -42,7 +43,7 @@
  </header>
  <div class="intro">
   <h1>Inspiration<br><em>doesn’t wait.</em></h1>
-  <p>Rewind what caught your ear.<br>Record a thought while it’s clear.</p>
+  <p>Go back up to 90 seconds in Listen mode.<br>Or tap to record a thought of your own.</p>
   <button id="start" class="cta"><svg><use href="#play"/></svg>Play the stories <span>0:58</span></button>
  </div>
  <div class="live">
@@ -61,19 +62,23 @@
  <div class="product-inner">
   <div class="pitch">
    <h2 id="meet">Meet <img class="wordmark" src="media/wordmark-ink.svg" alt="Snip It"></h2>
-   <p>In hands-free Listen mode, say “Snip&nbsp;that” to save up to the last 90 seconds.</p>
-   <p>Say <span class="command">“<img class="wordmark" src="media/wordmark-ink.svg" alt="Snip It">”</span> or tap to record a thought. Say it again or tap to stop and save.</p>
+   <p>Hold the sphere to start listening. Hear a line you love? Tap the glowing logo to keep up to the last 90 seconds.</p>
+   <p>For a thought of your own, tap the sphere to record. Tap again to stop and save.</p>
+   <p>While listening, say “Hey Snip”, wait for the beep, then say “Record”, “Stop” or “Save”.</p>
   </div>
+  <div class="cinema">
   <div id="screen">
-   <img data-src="media/Product-960.webp" data-srcset="media/Product-480.webp 480w, media/Product-960.webp 960w, media/Product-1440.webp 1440w" sizes="(max-width: 900px) 88vw, 53vw" loading="lazy" fetchpriority="low" width="1920" height="1080" alt="Snip It recorder on Android">
+   <img data-src="media/Product.jpg" loading="lazy" fetchpriority="low" width="1920" height="1080" alt="Snip It recorder on Android">
    <button id="watch" class="cta"><svg><use href="#play"/></svg>Watch the film <span>0:38</span></button>
   </div>
-  <div id="download"><a class="get" href="https://github.com/venkychandra/snip-releases/releases/latest/download/Snip.apk"><svg><use href="#android"/></svg>Get for Android</a><small>Android 10+ &nbsp;·&nbsp; APK</small></div>
+  <button id="tutorial" aria-haspopup="dialog"><svg><use href="#play"/></svg>How to use Snip It <span>1:16</span></button>
+  </div>
+  <div id="download"><a class="get" href="https://github.com/venkychandra/snip-releases/releases/latest/download/Snip.apk"><svg><use href="#android"/></svg>Get for Android</a><small>Android 10+ &nbsp;·&nbsp; APK from GitHub</small></div>
  </div>
  <footer><a href="#stories"><svg><use href="#replay"/></svg>Back to stories</a><button id="privacy">How it works &amp; privacy <svg><use href="#plus"/></svg></button></footer>
 </section>
 <div id="player" hidden>
- <video id="film" playsinline preload="none" aria-label="The Snip It films with instrumental house music and on-screen dialogue" aria-describedby="synopsis" data-mp4="media/TwoActs.mp4" disablepictureinpicture></video>
+ <video id="film" playsinline preload="none" aria-label="The Snip It films with instrumental house music and on-screen dialogue" aria-describedby="synopsis" data-mp4="media/StoriesAndProduct.mp4" disablepictureinpicture></video>
  <div id="signature" aria-hidden="true"><img src="media/wordmark.svg" alt=""><img src="media/wordmark-ink.svg" alt=""></div>
  <canvas id="splice" hidden aria-hidden="true"></canvas>
  <img id="letters" hidden src="media/letters.svg" alt="">
@@ -91,20 +96,42 @@
  <button id="collapse" aria-label="Return to the page"><svg><use href="#close"/></svg></button>
 </div>
 <canvas id="bridge" hidden aria-hidden="true"></canvas>
-<img id="target" hidden data-src="media/Landing.jpg" alt="">
-<div id="synopsis" class="sr">A passenger saves Ma’s recipe from a voice note. A rider saves a podcast quote by voice. After lunch with Roopak, a writer records a blog idea. A runner finds the idea for a campaign on his third kilometre. A musician keeps three seconds of her melody. The Android film shows “Snip that” saving recent audio, trimming and transcribing a podcast clip, then “Snip it” or a tap to record a new thought. Say it again or tap to stop and save.</div>
+<img id="target" hidden data-src="media/Landing.jpg?v=3acts" alt="">
+<div id="synopsis" class="sr">A passenger saves Ma’s recipe from a voice note. A rider saves a podcast quote by voice. After lunch with Roopak, a writer records a blog idea. A runner finds the idea for a campaign on his third kilometre. A musician keeps three seconds of her melody. Hold the sphere to turn listening on or off. Tap the glowing logo to save up to the last 90 seconds. Tap the sphere to record and again to stop. While listening, say “Hey Snip”, wait for the beep and say “Record”, “Stop” or “Save”. The film also shows trimming and English transcription.</div>
 <audio src="media/Ma.wav" preload="none"></audio><audio src="media/Ride.wav" preload="none"></audio><audio src="media/Lunch.wav" preload="none"></audio><audio src="media/Run.wav" preload="none"></audio><audio src="media/Tune.wav" preload="none"></audio>
 <div class="shutter" aria-hidden="true"></div>
 </main>
 <dialog id="info" aria-labelledby="about">
  <button aria-label="Close" autofocus><svg><use href="#close"/></svg></button>
  <h2 id="about">How it works</h2>
- <details open><summary>How do I save a moment?<svg><use href="#plus"/></svg></summary><p>With Listen mode on, tap Save for up to the last 90 seconds. With hands-free commands on, say “Snip that” to save recent audio. To record a thought, choose Microphone and tap to record. Tap again to stop and save. With hands-free on, you can also say <span class="command">“<img class="wordmark" src="media/wordmark-ink.svg" alt="Snip It">”</span> to start and <span class="command">“<img class="wordmark" src="media/wordmark-ink.svg" alt="Snip It">”</span> again to stop and save. Replay, trim and transcribe your clips, then copy the words or share the audio.</p></details>
- <details><summary><span>When does <img class="wordmark" src="media/wordmark-ink.svg" alt="Snip It"> listen?</span><svg><use href="#plus"/></svg></summary><p>You turn Listen mode on and choose a source. It keeps a rolling window of up to 90 seconds. Turn it off to discard the unsaved window. With voice commands enabled, the microphone listens for commands, even when the source is device audio. Nearby voices can trigger them.</p></details>
- <details><summary>Which audio can I save?<svg><use href="#plus"/></svg></summary><p>Device audio works with players that allow Android playback capture. Android asks for screen sharing permission, but <img class="wordmark" src="media/wordmark-ink.svg" alt="Snip It"> captures audio only. Some players block capture. You can also import an audio file you have permission to use.</p></details>
+ <details open><summary>How do I save a moment?<svg><use href="#plus"/></svg></summary><p>Choose Microphone or Device audio. Hold the sphere until it glows. Tap the glowing Snip It logo to save up to the last 90 seconds, even during a recording. Only audio heard while listening is available.</p></details>
+ <details><summary>How do I record a new thought?<svg><use href="#plus"/></svg></summary><p>Choose Microphone. Tap the sphere to start recording, then tap again to stop and save. Open My clips and tap a row to trim it. You can also transcribe English audio and share the words or the clip.</p></details>
+ <details><summary>What can I say?<svg><use href="#plus"/></svg></summary><p>With listening on, say “Hey Snip” and wait for the beep. Say “Record” to start, “Stop” to finish and save, or “Save” to keep recent audio. Start each command with “Hey Snip”.</p></details>
+ <details><summary><span>When does <img class="wordmark" src="media/wordmark-ink.svg" alt="Snip It"> listen?</span><svg><use href="#plus"/></svg></summary><p>Hold the sphere to turn listening on or off. Turning it off clears the unsaved audio. While listening, the microphone recognises voice commands offline even with Device audio selected. Nearby voices can trigger commands.</p></details>
+ <details><summary>Which audio can I save?<svg><use href="#plus"/></svg></summary><p>Device audio works with players that allow Android playback capture. Android asks for screen sharing permission, but <img class="wordmark" src="media/wordmark-ink.svg" alt="Snip It"> captures audio only. Some players block capture. Only capture audio you have permission to use.</p></details>
  <details><summary>Where do my clips go?<svg><use href="#plus"/></svg></summary><p>Clips and English transcription stay on your phone until you choose to share them. <img class="wordmark" src="media/wordmark-ink.svg" alt="Snip It"> checks GitHub for updates by default. That check sends no recordings or transcripts. Ask permission before recording other people.</p></details>
  <details><summary>How do I install it?<svg><use href="#plus"/></svg></summary><p>Use the Android download to get the universal APK from the public <img class="wordmark" src="media/wordmark-ink.svg" alt="Snip It"> release on GitHub. Open the file on Android 10 or newer and follow the installer prompts. If you already use <img class="wordmark" src="media/wordmark-ink.svg" alt="Snip It">, install it as an update to keep your clips.</p></details>
  <p>These stories use scripted examples and synthetic voices. “Hear original” plays the sample behind each story. This page never uses your microphone.</p>
 </dialog>
-<script src="app.js"></script>
+<dialog id="lesson" aria-labelledby="lessonTitle">
+ <div class="shade" aria-hidden="true"></div>
+ <div class="stage">
+  <div class="lesson-head"><strong id="lessonTitle">How to use Snip It</strong>
+   <button id="leave" autofocus aria-label="Close tutorial"><svg><use href="#close"/></svg></button>
+  </div>
+  <div class="handset">
+   <video id="guide" preload="none" playsinline src="media/guide.mp4" aria-label="A morning walk and a bedtime story. How to use Snip It."></video>
+   <img class="ending" hidden alt="">
+   <button id="resume" hidden aria-label="Play tutorial"><svg><use href="#play"/></svg></button>
+  </div>
+  <div class="lesson-controls">
+   <button id="pauseGuide" aria-label="Pause tutorial"><svg><use href="#pause"/></svg></button>
+   <input id="scrub" type="range" min="0" max="76" step=".1" value="0" aria-label="Seek through tutorial">
+   <span id="remaining">1:16</span>
+   <button id="soundGuide" aria-label="Mute tutorial"><svg><use href="#on"/></svg></button>
+  </div>
+  <div id="lessonDownload"></div>
+ </div>
+</dialog>
+<script src="app.js?v=3acts"></script>
 </body></html>

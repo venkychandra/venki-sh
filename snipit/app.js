@@ -5,14 +5,14 @@ const webPlayer = (() => {
   const video = document.querySelector('#film')
   const container = document.querySelector('#player')
   const plate = document.querySelector('#target')
-  const manifest = 'stream/index.m3u8'
+  const manifest = 'stream-v2/index.m3u8'
   let transport, stream, request = 0, wanted = false, lastPosition = 0
 
   // Native lazy loading often fetches the next screen during the first one.
   const product = document.querySelector('#screen img')
   function showProduct() {
     if (product.dataset.src) {
-      product.srcset = product.dataset.srcset
+      if (product.dataset.srcset) product.srcset = product.dataset.srcset
       product.src = product.dataset.src
       delete product.dataset.src
     }
@@ -149,7 +149,7 @@ const cues=[
  [0,2.35,'Ma’s voice note','Half a teaspoon of cumin, <em>kanna.</em>'],
  [2.35,4.58,'Ma’s voice note','Wait till it <em>crackles.</em>'],
  [4.58,6.65,'Ma’s voice note','Then add the onions.'],
- [6.65,7.68,'Voice command','<em>“Snip that.”</em>'],
+ [6.65,9.98,'Listening on','One tap on the <em>glowing logo.</em>'],
  [10.32,13.92,'Voice note saved','She kept the recipe.<br>And the way Ma says <em>“kanna.”</em>'],
  [14,16.26,'Podcast','You know what makes a beat hit <em>harder?</em>'],
  [16.26,18.14,'Podcast','That second of <em>silence…</em>'],
@@ -161,7 +161,7 @@ const cues=[
  [36.92,39.97,'The third kilometre','Three kilometres <em>into my run…</em>'],
  [39.97,42.05,'Voice memo','What if we stopped <em>selling features…</em>'],
  [42.05,44.1,'Voice memo','…and started <em>telling stories?</em>'],
- [44.1,45.98,'Voice memo saved','Idea saved. <em>Stride unbroken.</em>'],
+ [44.1,45.98,'Voice memo saved','His idea, saved <em>mid-stride.</em>'],
  [46,49.3,'On the way home','A tune comes to her <em>in traffic.</em>'],
  [49.3,52.94,'Voice memo','Six seconds of humming.'],
  [55,56.85,'Saved · 0:03','Three seconds of <em>song.</em>']
@@ -229,8 +229,8 @@ function markup(cue){
  words.innerHTML=cue?'<span>'+cue[0]+'</span><strong>'+cue[1]+'</strong>':''
 }
 const mobileOnly=[
- [7.68,10.32,'Listen mode','Back to the part <em>she wanted.</em>'],
- [19.63,22,'Voice command','Both hands on the handlebars.'],
+
+ [19.54,21.92,'Voice command','“Hey Snip” · beep · <em>“Save”</em>'],
  [29.37,33.98,'From voice memo to draft','<em>Lunch with Roopak</em>'],
  [53,55,'Trim','Keep the last three seconds.']
 ].map(([start,end,role,line])=>({start,end,copy:[role,line]}))
@@ -346,7 +346,10 @@ seek.oninput=()=>{
  sync()
 }
 film.onplay=film.onpause=()=>{controls();wake();refresh()}
-film.onended=()=>{controls();wake();sync()}
+film.onended=()=>{
+ controls();wake();sync()
+ if(act==='product'&&!document.hidden&&!dialog.open)openLesson(true)
+}
 film.onseeked=film.onloadedmetadata=sync
 player.onpointermove=player.onfocusin=wake
 player.ontouchstart=()=>{if(!player.classList.contains('quiet'))wake()}
@@ -361,7 +364,7 @@ let keyboard=false
 document.addEventListener('pointerdown',()=>keyboard=false)
 document.addEventListener('keydown',e=>{
  keyboard=true
- if(dialog.open||act==='cover')return
+ if(dialog.open||$('#lesson').open||act==='cover')return
  if(e.key==='Escape'){
   if(playingSample)stopSample(true)
   else if(exp)expand(false)
@@ -379,6 +382,7 @@ window.addEventListener('scroll',()=>{
  if(r.bottom<r.height*.23||r.top>innerHeight-r.height*.23){stopSample();webPlayer.pause()}
 },{passive:true})
 function navigate(hash){
+ if($('#lesson').open)$('#lesson').close()
  const n=['#ma','#ride','#lunch','#run','#tune'].indexOf(hash)
  home()
  if(n>=0){view('stories');goTo(hero);film.currentTime=cuts[n];webPlayer.preview(n);sync();return}
@@ -733,3 +737,153 @@ function sweep(){
 
 home();controls()
 if(location.hash)navigate(location.hash)
+
+// A silent first entrance. Direct links, return visits and reduced motion bypass it.
+;(() => {
+ const cover = $('#opening'), logo = $('.logo img')
+ if (reduce.matches || location.hash || !cover.animate || scrollY > 0) return
+ try {
+  if (location.protocol !== "file:" && sessionStorage.getItem('snipit-entrance') && !location.search.includes('intro')) return
+  sessionStorage.setItem('snipit-entrance','seen')
+ } catch {}
+ const signal = cover.firstElementChild
+ for(let i=0;i<127;i++){
+  const stick=document.createElement('i')
+  const level=.12+.76*Math.abs(Math.sin(i*.68)*Math.cos(i*.176))
+  stick.style.height=(level*100)+'%'
+  signal.append(stick)
+ }
+ cover.hidden=false
+ const mark=cover.lastElementChild
+ const start=mark.getBoundingClientRect(), end=logo.getBoundingClientRect()
+ const dx=end.left+end.width/2-start.left-start.width/2
+ const dy=end.top+end.height/2-start.top-start.height/2
+ const timing={duration:2800,fill:'both'}
+ const ease='cubic-bezier(.58,0,.14,1)'
+ const animations=[
+  cover.animate([{backgroundColor:'#041011',offset:.38,easing:ease},{backgroundColor:'transparent',offset:1}],timing),
+  signal.animate([{opacity:0,transform:'scale(.2,.01)',offset:.14,easing:'ease-out'},{opacity:.77,transform:'scale(1,.95)',offset:.36,easing:'ease-in-out'},{opacity:0,transform:'scale(1.3,.03)',offset:.59},{opacity:0,transform:'scale(1.3,.03)'}],timing),
+  mark.animate([{transform:'scale(1.14)',easing:'ease-out'},{transform:'scale(1)',offset:.35,easing:ease},{transform:'translate('+dx+'px,'+dy+'px) scale('+end.width/start.width+')',offset:1}],timing),
+  logo.animate([{opacity:0},{opacity:0}],timing),
+  $('.intro').animate([{opacity:0,offset:.58},{opacity:1}],timing),
+  $('#chapters').animate([{opacity:0,offset:.7},{opacity:1}],timing)
+ ]
+ const events=['pointerdown','keydown','wheel','touchstart','resize','scroll','pagehide']
+ function finish(){
+  events.forEach(name=>window.removeEventListener(name,finish))
+  animations.forEach(a=>a.cancel())
+  cover.hidden=true
+ }
+ animations[0].onfinish=finish
+ events.forEach(name=>window.addEventListener(name,finish,{passive:true}))
+})()
+
+// Act III uses the bundled tutorial. The first two acts keep their media clock.
+const lesson=$('#lesson'), guide=$('#guide'), handset=$('.handset')
+const guideSeek=$('#scrub'), ending=$('.ending'), download=$('#download .get')
+$('#lessonDownload').append(download.cloneNode(true))
+let prepared=false,closing=false,fromFilm=false
+function prepareLesson(){
+ if(prepared)return
+ prepared=true
+ ending.src='media/last.jpg'
+ guide.poster='media/sunrise.jpg'
+ guide.preload='auto'
+}
+film.addEventListener('timeupdate',()=>{
+ if(film.currentTime>productAt+productDuration-12&&!navigator.connection?.saveData)prepareLesson()
+})
+function updateLesson(){
+ const muted=guide.muted
+ icon('#soundGuide',muted?'mute':'on',muted?'Unmute tutorial':'Mute tutorial')
+ icon('#pauseGuide',guide.paused?'play':'pause',guide.paused?'Play tutorial':'Pause tutorial')
+ $('#resume').hidden=!guide.paused||guide.ended||closing
+ guideSeek.value=guide.currentTime
+ $('#remaining').textContent=stamp(Math.ceil(76-guide.currentTime))
+ guideSeek.setAttribute('aria-valuetext',stamp(guide.currentTime)+' of 1:16')
+}
+function playGuide(){
+ guide.play().catch(()=>{if(lesson.open) updateLesson()})
+}
+function toggleGuide(){
+ if(guide.paused)playGuide()
+ else guide.pause()
+}
+function changeFrame(rect,reverse){
+ if(reduce.matches||!handset.animate)return Promise.resolve()
+ const target=handset.getBoundingClientRect()
+ const start={width:rect.width+'px',height:rect.height+'px',left:rect.left+'px',top:rect.top+'px',borderRadius:'16px'}
+ const end={width:target.width+'px',height:target.height+'px',left:target.left+'px',top:target.top+'px',borderRadius:getComputedStyle(handset).borderRadius}
+ // Preserve layout while the moving frame changes shape.
+ const slot=document.createElement('div')
+ slot.style.cssText='grid-area:1/1/4/2;width:'+target.width+'px;height:'+target.height+'px'
+ handset.before(slot)
+ handset.style.position='fixed'
+ const opts={duration:reverse?540:840,easing:'cubic-bezier(.35,0,.18,1)',direction:reverse?'reverse':'normal',fill:'both'}
+ const motion=handset.animate([start,end],opts)
+ const fades=[...lesson.querySelectorAll('.lesson-head,.lesson-controls,#lessonDownload')].map(el=>el.animate([{opacity:0},{opacity:0,offset:.55},{opacity:1}],opts))
+ fades.push($('.shade').animate([{opacity:0},{opacity:1}],opts))
+ if(!ending.hidden)fades.push(ending.animate([{opacity:1},{opacity:0,offset:.58},{opacity:0}],opts))
+ if(reverse)fades.push(handset.animate([{opacity:0},{opacity:1,offset:.47},{opacity:1}],opts))
+ return motion.finished.catch(()=>{}).then(()=>{
+  slot.remove()
+  handset.style.position=''
+  for(const anim of [motion,...fades])anim.cancel()
+  ending.hidden=true
+ })
+}
+function openLesson(auto){
+ if(lesson.open||closing)return
+ fromFilm=auto
+ const rect=(auto?player:demo).getBoundingClientRect()
+ stopSample();webPlayer.pause()
+ if(exp)expand(false)
+ prepareLesson()
+ guide.muted=film.muted
+ if(guide.currentTime)guide.currentTime=0
+ ending.hidden=!auto||reduce.matches
+ lesson.showModal()
+ $('#resume').hidden=true
+ playGuide()
+ if(auto)changeFrame(rect,false)
+ else if(!reduce.matches){
+  $('.shade').animate([{opacity:0},{opacity:1}],{duration:340})
+  handset.animate([{opacity:0,transform:'translateY(20px) scale(.95)'},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'})
+ }
+}
+async function leaveLesson(completed=false){
+ if(!lesson.open||closing)return
+ closing=true
+ guide.pause()
+ $('#resume').hidden=true
+ if(completed){
+  home()
+  goTo($('#product'))
+  await changeFrame(demo.getBoundingClientRect(),true)
+ }
+ lesson.close()
+ if(completed){
+  download.scrollIntoView({block:'nearest',behavior:'instant'})
+  download.focus({preventScroll:true})
+  if(!reduce.matches)download.animate([{boxShadow:'0 0 0 0 #0eb98b00'},{boxShadow:'0 0 26px 7px #0eb98b70'},{boxShadow:'0 0 0 0 #0eb98b00'}],{duration:1300,iterations:2})
+ }else if(fromFilm)$('#tutorial').focus({preventScroll:true})
+}
+lesson.onclose=()=>{
+ guide.pause()
+ closing=false
+ ending.hidden=true
+ lesson.getAnimations({subtree:true}).forEach(a=>a.cancel())
+}
+lesson.oncancel=e=>{e.preventDefault();leaveLesson()}
+lesson.onclick=e=>{if(e.target===$('.stage'))leaveLesson()}
+lesson.onkeydown=e=>{
+ if(e.code==='Space'&&!e.target.closest('button,input,a')){e.preventDefault();toggleGuide()}
+}
+$('#tutorial').onclick=()=>openLesson(false)
+$('#leave').onclick=()=>leaveLesson()
+$('#pauseGuide').onclick=$('#resume').onclick=guide.onclick=toggleGuide
+$('#soundGuide').onclick=()=>{guide.muted=!guide.muted;film.muted=guide.muted;controls();updateLesson()}
+guideSeek.oninput=()=>{guide.currentTime=Number(guideSeek.value)}
+guide.onplay=guide.onpause=guide.ontimeupdate=guide.onvolumechange=updateLesson
+guide.onended=()=>leaveLesson(true)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)guide.pause()})

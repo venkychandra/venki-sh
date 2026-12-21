@@ -364,7 +364,7 @@ let keyboard=false
 document.addEventListener('pointerdown',()=>keyboard=false)
 document.addEventListener('keydown',e=>{
  keyboard=true
- if(dialog.open||$('#lesson').open||act==='cover')return
+ if(dialog.open||$('#inside').open||$('#lesson').open||act==='cover')return
  if(e.key==='Escape'){
   if(playingSample)stopSample(true)
   else if(exp)expand(false)
@@ -967,4 +967,53 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)guide.pause
  for(const event of ['play','pause']) film.addEventListener(event,syncPreview)
  document.addEventListener('visibilitychange',syncPreview)
  reduce.addEventListener('change',syncPreview)
+})()
+
+// Keep the original product layout above the optional on-device film.
+;(()=>{
+ const product=$('.product-inner'), footer=$('footer')
+ function size(){product.style.minHeight='calc(100svh - '+footer.offsetHeight+'px)'}
+ size()
+ new ResizeObserver(size).observe(footer)
+
+ const modal=$('#inside'), full=$('#inside video'), loop=$('#panorama video')
+ const toggle=$('.pauseLocal')
+ let visible=false, stopped=reduce.matches
+ function label(){
+  toggle.setAttribute('aria-label',loop.paused?'Play animation':'Pause animation')
+  toggle.querySelector('use').setAttribute('href',loop.paused?'#play':'#pause')
+ }
+ function syncLoop(){
+  if(visible&&!document.hidden&&!stopped&&!modal.open&&!lesson.open&&!dialog.open&&film.paused)
+   loop.play().catch(label)
+  else loop.pause()
+ }
+ loop.onplay=loop.onpause=label
+ toggle.onclick=()=>{stopped=!loop.paused;syncLoop()}
+ reduce.addEventListener('change',()=>{stopped=reduce.matches;syncLoop()})
+ new IntersectionObserver(([entry])=>{
+  visible=entry.isIntersecting
+  syncLoop()
+ }).observe(loop)
+ const observer=new MutationObserver(syncLoop)
+ for(const panel of [lesson,dialog])observer.observe(panel,{attributes:true,attributeFilter:['open']})
+ film.addEventListener('play',syncLoop)
+ film.addEventListener('pause',syncLoop)
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)full.pause()
+  syncLoop()
+ })
+
+ $('.trustLink').onclick=loop.onclick=()=>{
+  stopSample()
+  webPlayer.pause()
+  modal.showModal()
+  syncLoop()
+  if(!full.src)full.src=full.dataset.src
+  full.currentTime=0
+  full.play().catch(()=>{}) // Native controls remain available if playback is blocked.
+ }
+ $('#inside button').onclick=()=>modal.close()
+ modal.onclick=e=>{if(e.target===modal)modal.close()}
+ modal.onclose=()=>{full.pause();syncLoop()}
 })()

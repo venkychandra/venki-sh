@@ -456,3 +456,22 @@ body:has(#lesson[open]){overflow:hidden}
  #tutorial .glass{margin-left:2.2cqw}
 }
 @media(prefers-reduced-motion:reduce){#tutorial,#tutorial .glass{transition:none!important}}
+
+/* Inside Snip It */
+#panorama{margin:0 calc(-1 * var(--pad));background:#030d0e;padding:clamp(24px,5vw,80px) 0}
+.localClip{position:relative;overflow:hidden;background:#031110;color:white;width:min(100%,1250px,145svh);margin:auto}
+.localBar{display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad) 14px;background:#030d0e;font-size:clamp(15px,2vw,26px);font-weight:700;letter-spacing:-.04em}
+.trustLink{gap:8px;font-weight:750;color:var(--mint);font-size:13px;min-height:40px;letter-spacing:normal}
+.trustLink:hover{text-decoration:underline}
+.trustLink svg{border:1px solid currentColor;border-radius:50%;padding:4px;width:23px;height:23px}
+.localClip video{cursor:pointer}
+#inside{margin:auto;width:min(94vw,148svh,1440px);padding:0;border:none;background:#031413;color:white;border-radius:18px;overflow:hidden}
+#inside::backdrop{background:#001010ed}
+#inside video,.localClip video{display:block;width:100%;aspect-ratio:16/9}
+#inside button,.pauseLocal{position:absolute;top:8px;right:8px;border-radius:50%;background:#102e29ba;color:white;width:36px;height:36px;display:grid;place-items:center}
+.pauseLocal{top:58px}
+#inside svg,.pauseLocal svg{width:17px;height:17px}
+@media(orientation:landscape){
+ #panorama{padding:4svh 0}
+ .localClip{width:min(100%,1250px,138svh)}
+}

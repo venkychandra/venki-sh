@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="media/icon-32.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="media/favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="media/icon-180.png">
-<link rel="stylesheet" href="page.css?v=mini-film">
+<link rel="stylesheet" href="page.css?v=inside-1">
 </head>
 <body>
 <div id="opening" hidden aria-hidden="true"><div class="sound"></div><img src="media/wordmark.svg" alt=""></div>
@@ -79,8 +79,21 @@
   </div>
   <div id="download"><a class="get" href="https://github.com/venkychandra/snip-releases/releases/latest/download/Snip.apk"><svg><use href="#android"/></svg>Get for Android</a><small>Android 10+ &nbsp;·&nbsp; APK from GitHub</small></div>
  </div>
+ <section id="panorama" aria-labelledby="insideTitle">
+  <div class="localClip">
+   <div class="localBar"><span id="insideTitle">Inside Snip It</span>
+    <button class="trustLink" aria-haspopup="dialog" aria-controls="inside"><svg><use href="#play"/></svg>Watch with sound · 0:20</button>
+   </div>
+   <video muted playsinline loop preload="none" poster="media/inside.jpg" src="media/Snip-It-Web.mp4" aria-label="Snip It processes your audio on your phone"></video>
+   <button class="pauseLocal" aria-label="Play animation"><svg><use href="#play"/></svg></button>
+  </div>
+ </section>
  <footer><a href="#stories"><svg><use href="#replay"/></svg>Back to stories</a><button id="privacy">How it works &amp; privacy <svg><use href="#plus"/></svg></button></footer>
 </section>
+<dialog id="inside" aria-label="Inside Snip It">
+ <video controls playsinline preload="none" data-src="media/Inside-Snip-It.mp4"></video>
+ <button aria-label="Close film"><svg><use href="#close"/></svg></button>
+</dialog>
 <div id="player" hidden>
  <video id="film" playsinline preload="none" aria-label="The Snip It films with instrumental house music and on-screen dialogue" aria-describedby="synopsis" data-mp4="media/StoriesAndProduct.mp4" disablepictureinpicture></video>
  <div id="signature" aria-hidden="true"><img src="media/wordmark.svg" alt=""><img src="media/wordmark-ink.svg" alt=""></div>
@@ -137,5 +150,5 @@
   <div id="lessonDownload"></div>
  </div>
 </dialog>
-<script src="app.js?v=replay-intro"></script>
+<script src="app.js?v=inside-1"></script>
 </body></html>

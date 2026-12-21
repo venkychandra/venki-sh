@@ -738,14 +738,20 @@ function sweep(){
 home();controls()
 if(location.hash)navigate(location.hash)
 
-// A silent first entrance. Direct links, return visits and reduced motion bypass it.
+// Replay on page loads, keeping direct section links and reduced motion immediate.
 ;(() => {
  const cover = $('#opening'), logo = $('.logo img')
- if (reduce.matches || location.hash || !cover.animate || scrollY > 0) return
- try {
-  if (location.protocol !== "file:" && sessionStorage.getItem('snipit-entrance') && !location.search.includes('intro')) return
-  sessionStorage.setItem('snipit-entrance','seen')
- } catch {}
+ if (reduce.matches || location.hash || !cover.animate) return
+ // A reload can restore the previous scroll position after the animation starts.
+ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+  const previous = history.scrollRestoration
+  history.scrollRestoration = 'manual'
+  window.scrollTo(0,0)
+  window.addEventListener('pageshow',()=>requestAnimationFrame(()=>{
+   history.scrollRestoration = previous
+   if (!cover.hidden) window.scrollTo(0,0)
+  }),{once:true})
+ }
  const signal = cover.firstElementChild
  for(let i=0;i<127;i++){
   const stick=document.createElement('i')
@@ -768,8 +774,12 @@ if(location.hash)navigate(location.hash)
   $('.intro').animate([{opacity:0,offset:.58},{opacity:1}],timing),
   $('#chapters').animate([{opacity:0,offset:.7},{opacity:1}],timing)
  ]
+ const initialWidth = innerWidth
  const events=['pointerdown','keydown','wheel','touchstart','resize','scroll','pagehide']
- function finish(){
+ function finish(event){
+  // Mobile browsers can emit resize and scroll during initial layout.
+  if(event?.type==='resize' && innerWidth===initialWidth) return
+  if(event?.type==='scroll' && scrollY===0) return
   events.forEach(name=>window.removeEventListener(name,finish))
   animations.forEach(a=>a.cancel())
   cover.hidden=true

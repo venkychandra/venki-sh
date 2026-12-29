@@ -5,7 +5,7 @@ const webPlayer = (() => {
   const video = document.querySelector('#film')
   const container = document.querySelector('#player')
   const plate = document.querySelector('#target')
-  const manifest = 'stream-v2/index.m3u8'
+  const manifest = 'stream-v2/index.m3u8?v=47'
   let transport, stream, request = 0, wanted = false, lastPosition = 0
 
   // Native lazy loading often fetches the next screen during the first one.
@@ -939,14 +939,14 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)guide.pause
   }
  }else preview.ontimeupdate = draw
  function syncPreview(){
-  if(visible && !poster.src) poster.src = 'media/tutorial-preview.jpg'
+  if(visible && !poster.src) poster.src = 'media/tutorial-preview.jpg?v=47'
   if(!visible || document.hidden || lesson.open || dialog.open || !film.paused ||
      reduce.matches || navigator.connection?.saveData){
    preview.pause()
    if(reduce.matches) draw()
    return
   }
-  if(!preview.src) preview.src = 'media/tutorial-preview.mp4'
+  if(!preview.src) preview.src = 'media/tutorial-preview.mp4?v=47'
   preview.play().catch(draw)
  }
  poster.onload = draw

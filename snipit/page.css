@@ -475,3 +475,22 @@ body:has(#lesson[open]){overflow:hidden}
  #panorama{padding:4svh 0}
  .localClip{width:min(100%,1250px,138svh)}
 }
+
+/* Keep the two builds together, with one default for unfamiliar devices. */
+.voice-line{display:inline-block;margin-top:.16em;color:#00664f;font-weight:800;letter-spacing:-.02em;word-spacing:.24em}
+#download{flex-wrap:wrap;gap:8px 16px}
+.editions{display:grid;justify-items:start;font-size:clamp(12px,.93vw,18px);line-height:1.4}
+.editions a{color:#00634e;gap:.3em;min-height:28px;text-decoration:underline;text-underline-offset:.24em}
+.editions svg{width:1.12em;height:1.12em}
+.editions a:hover{color:var(--ink)}
+@media (orientation:portrait) and (max-width:900px),(max-width:720px) and (min-height:581px){
+ .editions{justify-items:center}
+ .editions a{min-height:36px}
+}
+@media (orientation:landscape) and (max-height:580px){
+ .product-inner{padding-block:4svh}
+ .pitch p{margin:.55em 0;line-height:1.37}
+ #download{column-gap:10px;margin-top:4px}
+ #download .get{padding-inline:1em}
+ #download small,.editions{font-size:11px}
+}

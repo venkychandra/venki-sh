@@ -91,13 +91,22 @@ footer{bottom:max(calc(8px + env(safe-area-inset-bottom)),var(--y))}
 }
 @media(max-width:350px){.info{font-size:11px}#rail{width:25vw}.playback{gap:5px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#opening{position:absolute;inset:0;width:100%;height:100%;z-index:3;touch-action:manipulation}
+.introducing:not(.reveal){background:#010203}
+.introducing:not(.reveal) #stage{opacity:0}
+.introducing :is(header,footer){opacity:0;transform:translateY(12px)}
+.introducing header{transform:translateY(-12px)}
+.introducing.reveal :is(header,footer){z-index:4;transition:opacity .35s .19s ease-out,transform .39s .17s cubic-bezier(.2,.65,.28,1);opacity:1;transform:none}
 </style>
+<script>document.documentElement.classList.add('booting')</script>
+<style>.booting main{visibility:hidden}</style>
 </head>
 <body>
 <main>
  <section id="stage" aria-label="Snip It launch film">
   <h1 class="sr">Save what you just heard.</h1>
-  <video id="film" muted playsinline loop preload="metadata" aria-label="Snip It. Life doesn’t do retakes." aria-describedby="desc"></video>
+  <video id="film" muted playsinline loop preload="auto" aria-label="Snip It. Life doesn’t do retakes." aria-describedby="desc"></video>
   <p id="desc" class="sr">Every voice recorder has one little problem. You have to know the future. A child asks, “Daddy? Will you still tuck me in when I’m a grown-up?” With Snip It in Listen mode, tapping the logo saves up to the last 90 seconds of audio. Trim a podcast, record your own idea and turn English speech into text on your phone. Hold the sphere to turn listening on or off. Get Snip It for Android at venki.sh/snipit.</p>
   <div id="still" hidden><h2>Save what<br><span>you just heard.</span></h2><p>With Listen mode on, tap the logo to keep up to the last 90 seconds of audio.</p></div>
  </section>
@@ -114,6 +123,7 @@ footer{bottom:max(calc(8px + env(safe-area-inset-bottom)),var(--y))}
   </div>
   <button class="info" data-open="trust"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>Privacy &amp; battery</button>
  </footer>
+ <canvas id="opening" aria-hidden="true" hidden></canvas>
 </main>
 <dialog id="install" aria-labelledby="installTitle">
  <form method="dialog"><button aria-label="Close">×</button></form>
@@ -132,8 +142,200 @@ footer{bottom:max(calc(8px + env(safe-area-inset-bottom)),var(--y))}
  <p>Clips and English transcripts stay on your phone until you share them. Update checks contact GitHub without sending audio or transcripts.</p>
  <small>This film uses scripted examples and a synthetic voice. It never uses your microphone.</small>
 </dialog>
+<script>// One silent opening, drawn over the preloaded film. All distances are relative
+// to the shorter viewport edge, except the final frame in film coordinates.
+function makeOpening(canvas,brand){
+ const c=canvas.getContext('2d')
+ const {min,max,sin,cos,sqrt,PI,exp}=Math,tau=PI*2
+ const mix=(a,b,t)=>a+(b-a)*t
+ function step(a,b,t){
+  const u=min(1,max(0,(t-a)/(b-a)))
+  return u*u*(3-2*u)
+ }
+ const pulse=(t,at,d)=>exp(-(((t-at)/d)**2))
+ let seed=2136
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ const sheet=document.createElement('canvas'),g=sheet.getContext('2d')
+ // Map the particles back to opaque parts of the actual wordmark.
+ sheet.width=260;sheet.height=107
+ g.drawImage(brand,0,0,260,107)
+ const pixels=g.getImageData(0,0,260,107).data,points=[]
+ for(let y=0;y<107;y++)for(let x=0;x<260;x++){
+  const i=(y*260+x)*4
+  if(pixels[i+3]<112||rand()>.42)continue
+  points.push({x:(x+rand()-130)/260,y:(y+rand()-53.5)/260,
+   hue:pixels[i+1]<160?'#ff7242':pixels[i]<210?'#82ffda':'#fff9ef',
+   a:tau*rand(),z:rand()-.5,d:rand(),q:rand(),size:.7+1.8*rand()})
+ }
+ sheet.width=1040;sheet.height=428
+ const dust=Array.from({length:1140},(_,i)=>({
+  a:tau*rand(),r:.08+rand()**1.45*1.1,z:rand()-.5,
+  h:(rand()-.5)*(i%3?.09:1.28),w:rand(),b:rand(),
+  color:['#ff5335','#ff9a64','#ffe5c5','#ff4422','#a5fff0'][i%5]
+ }))
+ function halo(x,y,r,color,p,ratio=1){
+  if(p<.002||r<=0)return
+  c.save();c.translate(x,y);c.scale(1,ratio)
+  const grad=c.createRadialGradient(0,0,0,0,0,r)
+  grad.addColorStop(0,color);grad.addColorStop(.39,color+'67');grad.addColorStop(1,color+'00')
+  c.fillStyle=grad;c.globalAlpha*=min(1,p);c.fillRect(-r,-r,2*r,2*r);c.restore()
+ }
+ function dot(r,p){
+  if(p<.001)return
+  c.save();c.globalAlpha=p
+  halo(0,0,r*6,'#fc270f',.30);halo(0,0,r*2,'#ed0900',.79)
+  const grad=c.createRadialGradient(-r*.25,-r*.44,0,0,0,r)
+  grad.addColorStop(0,'#ffece1');grad.addColorStop(.22,'#ff8070')
+  grad.addColorStop(.6,'#ff3526');grad.addColorStop(1,'#bc1003')
+  c.fillStyle=grad;c.beginPath();c.arc(0,0,r,0,tau);c.fill();c.restore()
+ }
+ function orbit(t){
+  const u=step(.39,1.51,t),energy=step(.36,.93,t)*(1-step(1.38,1.52,t))
+  if(!energy)return
+  c.save()
+  c.rotate(-.39+u*.31)
+  const contraction=1-.96*u**4
+  halo(0,0,410*contraction,'#ff2811',.24*energy,.14)
+  // Tilted bands of light wind up and drop into the centre.
+  for(let j=0;j<66;j++){
+   const a=j*2.398+t*(1.3+(j%7)*.21)+4*u*u
+   const r=contraction*(46+((j*47)%121)**1.22)
+   c.strokeStyle=['#ff5522','#ffb677','#ff371a','#fff3cf'][j%4]
+   c.globalAlpha=(.052+.24*(j%5)/5)*energy
+   c.lineWidth=j%11===0?3:.45+(j%4)*.22
+   c.beginPath();c.ellipse(0,0,r,r*(.16+.055*sin(j+u)),.032*cos(j),a,a+1.42+sin(j));c.stroke()
+  }
+  // The hottest inner orbit catches the light on the approaching side.
+  for(let j=0;j<3;j++){
+   const r=(110+8*j)*contraction
+   c.globalAlpha=energy*(.92-.28*j)
+   c.lineWidth=1.5+j*.85
+   const a=-1.46+3*u
+   const arc=c.createLinearGradient(-r,0,r,0)
+   arc.addColorStop(0,'#ff7634');arc.addColorStop(.4,'#ff361536');arc.addColorStop(1,'#ffdac0')
+   c.strokeStyle=arc;c.beginPath();c.ellipse(0,0,r,r*(.28-.02*j),0,a,a+5.93);c.stroke()
+   halo(.82*r,-.155*r,.48*r,'#ff4d1c',.33*energy,.29)
+  }
+  for(const d of dust){
+   const f=step(.35+.43*d.w,1.49+.03*d.b,t)
+   const a=d.a+f*f*(2.4+d.b*3.8)+t*.45
+   const z=sin(a)*d.r*.48+d.z*.45,k=1/(1-z*.68)
+   const r=1000*d.r*k*(1-f**2.7)
+   const x=r*cos(a),y=r*(sin(a)*.19+d.h)
+   const streak=(.019+.095*d.w)*f
+   c.globalAlpha=min(1,energy*(.17+.8*d.b)*k*.62)
+   c.strokeStyle=d.color;c.lineWidth=(.52+1.42*d.b)*k
+   c.beginPath();c.moveTo(x,y)
+   c.lineTo(r*(1+streak)*cos(a-streak),r*(1+streak)*(.19*sin(a-streak)+d.h));c.stroke()
+  }
+  c.restore()
+ }
+ function wave(r,p,color){
+  if(p<=.001)return
+  const grad=c.createRadialGradient(0,0,0,0,0,r*1.18)
+  for(const [stop,alpha] of [[0,'00'],[.68,'00'],[.83,'38'],[.846,'c0'],[.85,'46'],[1,'00']])
+   grad.addColorStop(stop,color+alpha)
+  c.save();c.globalAlpha=p;c.fillStyle=grad;c.fillRect(-r*1.18,-r*1.18,r*2.36,r*2.36);c.restore()
+ }
+ function bloom(t){
+  const power=pulse(t,1.5,.107)+.68*pulse(t,3.75,.08)
+  if(power<.002)return
+  halo(0,0,335,'#ff4215',power*.63)
+  halo(0,0,136,'#ff8e38',power)
+  halo(0,0,68,'#fff4dd',power)
+  halo(0,0,754,'#ff8655',power,.021)
+  halo(0,0,512,'#fff6ee',power,.005)
+ }
+ function logo(t,w){
+  const settle=step(1.48,2.37,t),pull=step(3.03,3.78,t)
+  const scale=w*(.89+.095*settle+.028*step(2.23,3.15,t)-.15*pull)
+  const alpha=step(1.91,2.33,t)*(1-step(3.01,3.39,t))
+  const light=step(2.23,3.14,t)
+  const haze=step(1.49,2.05,t)*(1-step(3.15,3.66,t))
+  halo(w*.17,0,w*.58,'#0b9685',.19*haze,.41)
+  halo(w*-.27,0,w*.34,'#705242',.17*haze,.47)
+  if(alpha>0){
+   const x=-180+1440*light
+   g.clearRect(0,0,1040,428);g.drawImage(brand,0,0,1040,428)
+   g.globalCompositeOperation='source-atop'
+   const grad=g.createLinearGradient(x-116,0,x+116,70)
+   grad.addColorStop(0,'#20496000');grad.addColorStop(.19,'#153a5030')
+   grad.addColorStop(.53,'#ffffffd4');grad.addColorStop(.62,'#ffffff22');grad.addColorStop(1,'#ffffff00')
+   g.fillStyle=grad;g.fillRect(0,0,1040,428);g.globalCompositeOperation='source-over'
+   c.save();c.globalCompositeOperation='source-over';c.globalAlpha=alpha
+   const h=scale*107/260
+   c.drawImage(sheet,-scale/2,-h/2,scale,h)
+   c.restore()
+   halo((x/1040-.5)*scale,0,.157*w,'#e6fffc',.16*alpha*sin(light*PI),.51)
+  }
+  if(t>2.37&&t<3.01)return
+  for(const b of points){
+   const fly=step(1.47,1.87+b.d*.38,t)
+   const collapse=step(3.06+.32*b.d,3.71+.09*b.q,t)
+   const scatter=sin(fly*PI),drift=sin(collapse*PI)
+   const angle=collapse*collapse*(1.2+4*b.q)
+   const depth=1/(1-b.z*(scatter+drift))
+   const f=fly*(1-collapse)*scale*depth
+   const x=(b.x*cos(angle)-b.y*sin(angle))*f
+   const y=(b.x*sin(angle)+b.y*cos(angle))*f
+   const offset=scale*(scatter*(.076+.49*b.q**4)+.14*drift)
+   const size=b.size*depth*(1+scatter*.55+drift)
+   c.fillStyle=b.hue
+   c.globalAlpha=(1-alpha)*(.36+.62*b.q)*step(1.46,1.59,t)*(1-step(3.68,3.8,t))
+   c.fillRect(x+offset*cos(b.a),y+offset*sin(b.a),size,size)
+  }
+ }
+ let width,height,unit,markWidth,targetY,targetR
+ function resize(portrait){
+  const W=max(1,canvas.clientWidth),H=max(1,canvas.clientHeight)
+  const dpr=min(devicePixelRatio,2.5,sqrt(2250000/(W*H)))
+  width=canvas.width=Math.round(W*dpr);height=canvas.height=Math.round(H*dpr)
+  unit=min(width,height)/1000
+  markWidth=min(width*.74,height*.64)/unit
+  const frameH=min(height,width*(portrait?1920/1080:1080/1920))
+  targetY=frameH*((portrait?.365:.324)-.5)/unit
+  targetR=16.4*frameH/(portrait?1920:1080)/unit
+ }
+ function draw(t){
+  c.save()
+  c.fillStyle='#010203';c.fillRect(0,0,width,height)
+  c.translate(width/2,height/2);c.scale(unit,unit)
+  const travel=step(3.54,4.08,t)
+  c.translate(0,travel*targetY)
+  const r=mix(19+5*pulse(t,.39,.15)+6*pulse(t,1.23,.3),targetR,travel)
+  const show=step(0,.26,t)*(1-step(1.46,1.59,t))+step(3.61,3.8,t)
+  dot(r,show)
+  c.globalCompositeOperation='lighter'
+  orbit(t)
+  if(t>1.47&&t<3.81){c.save();logo(t,markWidth);c.restore()}
+  bloom(t)
+  if(t>1.48&&t<2.35){
+   const u=step(1.48,2.35,t)
+   wave(42+1040*(1-(1-u)**.48),.49*(1-u)**2,'#97ffe1')
+  }
+  if(t>=4.08){
+   const u=min(1,(t-4.08)/.58)
+   const maxR=Math.hypot(width/2/unit,height/2/unit-targetY)+160
+   const radius=r+maxR*(1-cos(u*PI/2))
+   const edge=min(radius*.5,100)
+   c.globalCompositeOperation='destination-out'
+   const mask=c.createRadialGradient(0,0,radius-edge,0,0,radius+edge)
+   mask.addColorStop(0,'#000');mask.addColorStop(1,'#0000')
+   c.fillStyle=mask;c.fillRect(-radius-edge,-radius-edge,2*(radius+edge),2*(radius+edge))
+   c.globalCompositeOperation='lighter'
+   wave(radius,.48*step(0,.23,u)*(1-step(.22,.85,u)),'#ff6139')
+  }
+  c.restore()
+ }
+ return {resize,draw}
+}
+</script>
 <script>const $=id=>document.getElementById(id)
 const video=$('film'),phone=matchMedia('(max-aspect-ratio:1/1)'),reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const main=document.querySelector('main'),opening=$('opening'),brand=document.querySelector('.brand')
+const seenKey='snipit.b.opening.1'
+let introducing=!reduced.matches
+try{introducing &&= !sessionStorage.getItem(seenKey)}catch{}
 let wanted=!reduced.matches,still=!wanted,position=0,raf,loading=false
 const scenes=[[0,'The problem'],[6.1,'The question'],[13.08,'Save what you heard'],[21,'Trim, record and transcribe'],[30.95,'Privacy and control'],[37.12,'Get Snip It']]
 const bars=scenes.map(([at,label])=>{
@@ -146,12 +348,17 @@ const bars=scenes.map(([at,label])=>{
 function paint(){
  const t=video.currentTime||0
  if(!loading)position=t
- $('clock').textContent='0:'+String(Math.floor(t)).padStart(2,'0')+' / 0:45'
- bars.forEach((bar,i)=>bar.style.setProperty('--progress',Math.max(0,Math.min(1,(t-scenes[i][0])/((scenes[i+1]?.[0]||45)-scenes[i][0])))))
+ const time='0:'+String(Math.floor(t)).padStart(2,'0')+' / 0:45'
+ if($('clock').textContent!==time)$('clock').textContent=time
+ bars.forEach((bar,i)=>{
+  const start=scenes[i][0],end=scenes[i+1]?.[0]||45
+  const value=String(Math.max(0,Math.min(1,(t-start)/(end-start))))
+  if(bar.style.getPropertyValue('--progress')!==value)bar.style.setProperty('--progress',value)
+ })
 }
 function tick(){paint();raf=requestAnimationFrame(tick)}
 function sync(){
- const active=wanted&&!document.hidden&&!document.querySelector('dialog[open]')
+ const active=!introducing&&wanted&&!document.hidden&&!document.querySelector('dialog[open]')
  $('still').hidden=!still
  video.style.visibility=still?'hidden':'visible'
  $('play').classList.toggle('paused',!wanted)
@@ -171,8 +378,8 @@ function mute(value){
 function source(){
  if(!loading&&video.readyState>0)position=video.currentTime
  loading=true
- video.poster=phone.matches?'portrait.jpg':'wide.jpg'
- video.src=phone.matches?'portrait.mp4':'wide.mp4'
+ video.poster=phone.matches?'portrait-flow.jpg':'wide-flow.jpg'
+ video.src=phone.matches?'portrait-flow.mp4':'wide-flow.mp4'
  video.onloadedmetadata=()=>{
   if(position>0)video.currentTime=position
   loading=false
@@ -182,7 +389,7 @@ function source(){
 $('play').onclick=()=>{wanted=!wanted;still=false;sync()}
 $('sound').onclick=()=>{mute(!video.muted);if(still){wanted=true;still=false;sync()}}
 video.onplaying=()=>{cancelAnimationFrame(raf);tick()}
-video.onpause=()=>{cancelAnimationFrame(raf);paint()}
+video.onpause=video.onwaiting=()=>{cancelAnimationFrame(raf);paint()}
 video.onseeked=paint
 video.onerror=()=>{wanted=false;still=true;sync()}
 document.addEventListener('visibilitychange',sync)
@@ -197,6 +404,67 @@ for(const button of document.querySelectorAll('[data-open]')){
   if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close()
  }
 }
+function runOpening(){
+ const controls=[document.querySelector('header'),document.querySelector('footer')]
+ const poster=new Image()
+ poster.src=video.poster
+ const listeners=new AbortController(),opts={signal:listeners.signal}
+ let movie,frame,last,elapsed=0,finished=false,wait=0
+ function release(){
+  if(!introducing)return
+  introducing=false
+  try{sessionStorage.setItem(seenKey,'1')}catch{}
+  main.classList.add('reveal')
+  sync()
+ }
+ function finish(){
+  if(finished)return
+  finished=true
+  cancelAnimationFrame(frame)
+  listeners.abort()
+  opening.hidden=true
+  opening.width=opening.height=1
+  main.classList.remove('introducing')
+  controls.forEach(node=>node.inert=false)
+  release()
+  main.classList.remove('reveal')
+ }
+ function resize(){movie.resize(phone.matches)}
+ function show(now){
+  const delta=last==null?0:(now-last)/1000
+  // A poster usually arrives in the first few milliseconds. On a slow
+  // connection, keep the dot lit briefly until there is a frame to reveal.
+  if(elapsed>=4.06&&video.readyState<2&&!poster.complete&&wait<.27)wait+=delta
+  else elapsed+=delta
+  last=now
+  if(elapsed>=4.66)return finish()
+  if(elapsed>=4.08)release()
+  try{movie.draw(elapsed)}catch{return finish()}
+  frame=requestAnimationFrame(show)
+ }
+ function resume(){
+  cancelAnimationFrame(frame)
+  last=null
+  if(!document.hidden&&movie)frame=requestAnimationFrame(show)
+ }
+ opening.hidden=false
+ main.classList.add('introducing')
+ controls.forEach(node=>node.inert=true)
+ opening.addEventListener('click',finish,opts)
+ document.addEventListener('keydown',e=>{if(['Escape','Enter',' ','Tab'].includes(e.key))finish()},opts)
+ reduced.addEventListener('change',e=>{if(e.matches)finish()},opts)
+ document.addEventListener('visibilitychange',resume,opts)
+ window.addEventListener('resize',()=>{if(movie)resize()},opts)
+ brand.decode().then(()=>{
+  if(finished)return
+  movie=makeOpening(opening,brand)
+  resize()
+  resume()
+ }).catch(finish)
+}
+if(reduced.matches)video.preload='metadata'
 mute(true);source()
+if(introducing)runOpening()
+document.documentElement.classList.remove('booting')
 </script>
 </body></html>

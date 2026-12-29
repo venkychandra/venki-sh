@@ -333,9 +333,7 @@ function makeOpening(canvas,brand){
 <script>const $=id=>document.getElementById(id)
 const video=$('film'),phone=matchMedia('(max-aspect-ratio:1/1)'),reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const main=document.querySelector('main'),opening=$('opening'),brand=document.querySelector('.brand')
-const seenKey='snipit.b.opening.1'
 let introducing=!reduced.matches
-try{introducing &&= !sessionStorage.getItem(seenKey)}catch{}
 let wanted=!reduced.matches,still=!wanted,position=0,raf,loading=false
 const scenes=[[0,'The problem'],[6.1,'The question'],[13.08,'Save what you heard'],[21,'Trim, record and transcribe'],[30.95,'Privacy and control'],[37.12,'Get Snip It']]
 const bars=scenes.map(([at,label])=>{
@@ -413,7 +411,6 @@ function runOpening(){
  function release(){
   if(!introducing)return
   introducing=false
-  try{sessionStorage.setItem(seenKey,'1')}catch{}
   main.classList.add('reveal')
   sync()
  }
